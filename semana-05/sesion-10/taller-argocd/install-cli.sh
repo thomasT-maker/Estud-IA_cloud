@@ -12,9 +12,10 @@ uname_m="$(uname -m)"
 
 case "$uname_s" in
   Darwin) os="mac" ;;
+  Linux) os="linux" ;;
   MINGW*|MSYS*|CYGWIN*) os="windows" ;;
   *)
-    echo "Sistema no soportado: ${uname_s}. Este script cubre macOS y Windows (Git Bash)."
+    echo "Sistema no soportado: ${uname_s}. Este script cubre macOS, Debian/Ubuntu y Windows (Git Bash)."
     exit 1
     ;;
 esac
@@ -41,6 +42,24 @@ if [[ "$os" == "mac" ]]; then
     curl -fsSL -o "$tmp" "${base}/argocd-darwin-${arch}"
     sudo install -m 555 "$tmp" /usr/local/bin/argocd
   fi
+elif [[ "$os" == "linux" ]]; then
+  if [[ ! -r /etc/os-release ]]; then
+    echo "No se pudo identificar la distribución. Este script cubre Debian y Ubuntu."
+    exit 1
+  fi
+  . /etc/os-release
+  case "${ID:-}:${ID_LIKE:-}" in
+    debian:*|ubuntu:*|*:debian*|*:ubuntu*) ;;
+    *)
+      echo "Distribución no soportada: ${ID:-desconocida}. Este script cubre Debian y Ubuntu."
+      exit 1
+      ;;
+  esac
+  echo "Descargando argocd para Linux (${arch})..."
+  tmp="$(mktemp)"
+  trap 'rm -f "$tmp"' EXIT
+  curl -fsSL -o "$tmp" "${base}/argocd-linux-${arch}"
+  sudo install -m 555 "$tmp" /usr/local/bin/argocd
 else
   if [[ "$arch" == "arm64" ]]; then
     echo "En Windows ARM se instala el binario amd64 publicado por Argo CD."

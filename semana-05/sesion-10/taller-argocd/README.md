@@ -15,7 +15,7 @@ chmod +x install-cli.sh install.sh
 kubectl get pods -n argocd
 ```
 
-`install-cli.sh` detecta macOS o Windows e instala la CLI `argocd`. En Windows se corre desde Git Bash. Los pods de `argocd` quedan en `Running`. El script imprime la contraseña inicial en verde. Esa contraseña se usa para entrar y no se guarda en el repositorio.
+`install-cli.sh` detecta macOS, Debian/Ubuntu o Windows e instala la CLI `argocd`. En Windows se corre desde Git Bash. Los pods de `argocd` quedan en `Running`. El script imprime la contraseña inicial en verde. Esa contraseña se usa para entrar y no se guarda en el repositorio.
 
 Para la interfaz:
 
